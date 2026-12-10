@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RIPMORE
 // @namespace    https://ripsite666.netlify.app/
-// @version      2.0
+// @version      2.1
 // @description  RIPMORE - скрипт который служит улучшением для пользователей RIPSITE
 // @author       RIPPER
 // @match        https://dzen.ru/*
@@ -69,7 +69,8 @@
         twitch_leaderboard: true,
         universal_widget: false,
         twitch_image_codes: true,
-        twitch_audio_codes: true
+        twitch_audio_codes: true,
+        twitch_hide_junk: true
     };
 
     const IS_DZEN = /dzen\.ru/.test(location.hostname);
@@ -2859,6 +2860,7 @@
             let twitchInterval = null;
             let twitchLeaderboardInterval = null;
             let smileButtonInterval = null;
+            let junkInterval = null;
             let twitchInitToken = 0;
 
             const THEME = {
@@ -3838,6 +3840,9 @@
                     } else {
                         if (window.__RV_removeAllAudio) window.__RV_removeAllAudio();
                     }
+                }));
+                ripmSection.appendChild(makeToggle('Скрыть мусор', 'twitch_hide_junk', (on) => {
+                    twitchApplyHideJunk();
                 }));
                 const voiceApiWrap = document.createElement('div');
                 voiceApiWrap.className = 'rsm-settings-section';
@@ -5268,6 +5273,53 @@
                 }, 2000);
             }
 
+                        const JUNK_SELECTORS = [
+                'button[aria-label="Включить защитный режим"]',
+                'button[aria-label="Выключить защитный режим"]',
+                'button[aria-label="Enable Shield Mode"]',
+                'button[aria-label="Disable Shield Mode"]',
+                'a[data-test-selector="mod-view-link"]',
+                'button[data-a-target="chat-settings"]'
+            ];
+
+            function twitchApplyHideJunk() {
+                if (!isEnabled('twitch_hide_junk')) {
+                    document.querySelectorAll('[data-ripper-junk]').forEach(el => {
+                        delete el.dataset.ripperJunk;
+                        el.style.removeProperty('display');
+                    });
+                    return;
+                }
+                const joined = JUNK_SELECTORS.join(',');
+                const containers = new Set();
+                JUNK_SELECTORS.forEach(sel => {
+                    document.querySelectorAll(sel).forEach(el => {
+                        if (!el.isConnected) return;
+                        let node = el.closest('div[class*="InjectLayout-sc-"]') || el.parentElement;
+                        if (!node) return;
+                        for (let i = 0; i < 2; i++) {
+                            const p = node.parentElement;
+                            if (!p) break;
+                            const cls = p.getAttribute('class') || '';
+                            if (cls.indexOf('Layout-sc-') === -1) break;
+                            if (p.textContent.trim() !== '') break;
+                            node = p;
+                        }
+                        containers.add(node);
+                    });
+                });
+                containers.forEach(node => {
+                    node.setAttribute('data-ripper-junk', 'true');
+                    node.style.setProperty('display', 'none', 'important');
+                });
+                document.querySelectorAll('[data-ripper-junk]').forEach(el => {
+                    if (el.querySelector && el.querySelector(joined)) return;
+                    if ((el.textContent || '').trim() !== '') return;
+                    delete el.dataset.ripperJunk;
+                    el.style.removeProperty('display');
+                });
+            }
+
             function twitchInit() {
                 if (twitchInitialized) return;
                 if (!isRipperChannel) return;
@@ -5278,11 +5330,17 @@
                 TWITCH_RANK_MAP = twitchBuildRankMap();
                 twitchStartObserver();
                 twitchScanAndApply(true);
+                twitchApplyHideJunk();
                 if (twitchInterval) clearInterval(twitchInterval);
                 twitchInterval = setInterval(() => {
                     if (!isRipperChannel) return;
                     twitchScanAndApply(false);
                 }, 6000);
+                if (junkInterval) clearInterval(junkInterval);
+                junkInterval = setInterval(() => {
+                    if (!isRipperChannel) return;
+                    if (isEnabled('twitch_hide_junk')) twitchApplyHideJunk();
+                }, 2000);
                 if (isEnabled('twitch_leaderboard')) {
                     if (twitchLeaderboardInterval) clearInterval(twitchLeaderboardInterval);
                     twitchLeaderboardInterval = setInterval(() => {
@@ -5308,6 +5366,11 @@
                 if (twitchInterval) { clearInterval(twitchInterval); twitchInterval = null; }
                 if (twitchLeaderboardInterval) { clearInterval(twitchLeaderboardInterval); twitchLeaderboardInterval = null; }
                 if (smileButtonInterval) { clearInterval(smileButtonInterval); smileButtonInterval = null; }
+                if (junkInterval) { clearInterval(junkInterval); junkInterval = null; }
+                document.querySelectorAll('[data-ripper-junk]').forEach(el => {
+                    delete el.dataset.ripperJunk;
+                    el.style.removeProperty('display');
+                });
                 pendingChatRoots.clear();
                 pendingTextNodes.clear();
                 flushScheduled = false;
@@ -5954,10 +6017,11 @@
                         container.appendChild(uploadBtn);
                         container.appendChild(voiceBtn);
                     } else {
-                        container.insertBefore(voiceBtn, container.firstChild);
-                        container.insertBefore(uploadBtn, container.firstChild);
-                        container.insertBefore(screenshotBtn, container.firstChild);
+                        container.appendChild(screenshotBtn);
+                        container.appendChild(uploadBtn);
+                        container.appendChild(voiceBtn);
                     }
+
                 }
 
                 function startChatButtons() {

@@ -222,6 +222,62 @@
             text-decoration: underline;
         }
 
+        .status-plate-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.6rem;
+        }
+
+        .status-plate {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 1.2rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            max-width: 100%;
+        }
+
+        .status-plate[hidden] {
+            display: none;
+        }
+
+        .status-plate__dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #5a5a70;
+            flex: 0 0 auto;
+        }
+
+        .status-plate.is-online .status-plate__dot {
+            background: #2ecc71;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.8);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        .status-plate.is-online .status-plate__text {
+            color: var(--text);
+        }
+
+        .status-plate__text a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .status-plate__text a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50%      { opacity: 0.4; }
+        }
+
         footer {
             text-align: center;
             padding: 4.5rem 1rem 3.5rem;
@@ -284,6 +340,13 @@
 
     <main>
 
+        <div class="status-plate-wrap">
+            <div class="status-plate" id="ripsite-status" hidden>
+                <span class="status-plate__dot"></span>
+                <span class="status-plate__text" id="ripsite-status-text">Статус загружается…</span>
+            </div>
+        </div>
+
         <div class="card">
             <h3>Обо мне</h3>
             <p>Если ты уже здесь — скорее всего, примерно понимаешь, кто я и чем занимаюсь.</p>
@@ -330,5 +393,92 @@
         <p>© 2025–2026 RIPSITE · Все права защищены</p>
     </footer>
     <script src="agreement.js" defer></script>
+    <script>
+        (function () {
+            var FUNCTION_URL = 'https://ripsite666.netlify.app/.netlify/functions/presence';
+            var REFRESH_MS = 3 * 60 * 1000;
+
+            var plate = document.getElementById('ripsite-status');
+            var text = document.getElementById('ripsite-status-text');
+            if (!plate || !text) return;
+
+            function lastSeenText(seconds) {
+                if (!seconds || seconds === -1) return 'Был(-а) в сети: недавно';
+                var diff = Date.now() - seconds * 1000;
+                if (diff < 0) diff = 0;
+                if (diff < 60000) return 'Был(-а) в сети: ' + Math.floor(diff / 1000) + ' секунд назад';
+                if (diff < 3600000) return 'Был(-а) в сети: ' + Math.floor(diff / 60000) + ' минут назад';
+                if (diff < 86400000) return 'Был(-а) в сети: ' + Math.floor(diff / 3600000) + ' часов назад';
+                return 'Был(-а) в сети: ' + Math.floor(diff / 86400000) + ' дней назад';
+            }
+
+            function makeLink(href, label) {
+                var a = document.createElement('a');
+                a.href = href;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = label;
+                return a;
+            }
+
+            function render(data) {
+                plate.hidden = false;
+
+                if (!data) {
+                    plate.classList.remove('is-online');
+                    text.textContent = 'Статус недоступен';
+                    return;
+                }
+
+                var online = data.online === true;
+                plate.classList.toggle('is-online', online);
+
+                if (!online) {
+                    text.textContent = lastSeenText(data.lastSeen);
+                    return;
+                }
+
+                var playing = data.playing;
+                var watching = data.watching && data.watching.animeId ? data.watching : null;
+
+                if (!playing && !watching) {
+                    text.textContent = 'Онлайн';
+                    return;
+                }
+
+                text.textContent = '';
+
+                if (playing) {
+                    text.appendChild(document.createTextNode('Играет в '));
+                    text.appendChild(makeLink(
+                        playing.url || (playing.appId ? 'https://steamcommunity.com/app/' + encodeURIComponent(playing.appId) : 'https://store.steampowered.com/search/?term=' + encodeURIComponent(playing.name || '')),
+                        playing.name || 'игру'
+                    ));
+                }
+
+                if (watching) {
+                    if (playing) text.appendChild(document.createTextNode(' и '));
+                    text.appendChild(document.createTextNode('Смотрит '));
+                    text.appendChild(makeLink(
+                        'https://anivox.fun/anime/' + encodeURIComponent(watching.animeId),
+                        String(watching.title || 'аниме').replace(/^Смотрит\s+/i, '')
+                    ));
+                }
+            }
+
+            function load() {
+                fetch(FUNCTION_URL, { cache: 'no-store' })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.json();
+                    })
+                    .then(render)
+                    .catch(function () { render(null); });
+            }
+
+            load();
+            setInterval(load, REFRESH_MS);
+        })();
+    </script>
 </body>
 </html>
