@@ -412,6 +412,22 @@
             white-space: nowrap;
         }
 
+        .preview-float--cover img {
+            width: 220px;
+        }
+
+        .preview-float--cover .preview-float__caption {
+            max-width: 220px;
+        }
+
+        .preview-float--poster img {
+            width: 200px;
+        }
+
+        .preview-float--poster .preview-float__caption {
+            max-width: 200px;
+        }
+
         @keyframes statusPulse {
             0%, 100% { opacity: 1; }
             50%      { opacity: 0.4; }
@@ -628,17 +644,23 @@
             var hideTimer = null;
             var lastSrc = '';
 
-            function showPreview(src, caption, anchor) {
+            var PREVIEW_WIDTHS = { cover: 234, poster: 214, wide: 334 };
+
+            previewImg.addEventListener('error', function () {
+                previewFloat.classList.remove('is-visible');
+            });
+
+            function showPreview(src, caption, anchor, kind) {
                 clearTimeout(hideTimer);
-                if (previewImg.getAttribute('src') !== src) {
-                    previewImg.src = src;
-                    lastSrc = src;
-                }
+                previewImg.src = src;
+                lastSrc = src;
                 previewCaption.textContent = caption || '';
                 previewCaption.style.display = caption ? '' : 'none';
+                previewFloat.classList.toggle('preview-float--cover', kind === 'cover');
+                previewFloat.classList.toggle('preview-float--poster', kind === 'poster');
 
                 var rect = anchor.getBoundingClientRect();
-                var w = 334; /* 320 + паддинги и рамка */
+                var w = PREVIEW_WIDTHS[kind] || PREVIEW_WIDTHS.wide;
                 var x = Math.round(rect.left + rect.width / 2 - w / 2);
                 x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
                 previewFloat.style.left = x + 'px';
@@ -653,9 +675,9 @@
                 }, 200);
             }
 
-            function attachHoverPreview(link, src, caption) {
+            function attachHoverPreview(link, src, caption, kind) {
                 link.addEventListener('mouseenter', function () {
-                    showPreview(src, caption, link);
+                    showPreview(src, caption, link, kind);
                 });
                 link.addEventListener('mouseleave', scheduleHidePreview);
             }
@@ -730,7 +752,7 @@
                 text.textContent = 'Онлайн';
 
                 var playing = data.playing;
-                var music = data.music && data.music.title ? data.music : null;
+                var music = data.music && data.music.title && data.music.playing !== false ? data.music : null;
                 var watching = data.watching && data.watching.animeId ? data.watching : null;
                 var twitch = data.twitch && data.twitch.channel ? data.twitch : null;
                 var youtube = data.youtube && data.youtube.title && data.youtube.url ? data.youtube : null;
@@ -743,14 +765,20 @@
                 items.classList.add('is-visible');
 
                 if (playing) {
-                    items.appendChild(buildRow(
-                        '▶',
-                        'Играет в',
-                        makeLink(
-                            playing.url || (playing.appId ? 'https://steamcommunity.com/app/' + encodeURIComponent(playing.appId) : 'https://store.steampowered.com/search/?term=' + encodeURIComponent(playing.name || '')),
-                            playing.name || 'игру'
-                        )
-                    ));
+                    var gameLink = makeLink(
+                        playing.url || (playing.appId ? 'https://steamcommunity.com/app/' + encodeURIComponent(playing.appId) : 'https://store.steampowered.com/search/?term=' + encodeURIComponent(playing.name || '')),
+                        playing.name || 'игру'
+                    );
+                    if (playing.appId && /^\d+$/.test(String(playing.appId))) {
+                        attachHoverPreview(
+                            gameLink,
+                            'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' +
+                                String(playing.appId) + '/header.jpg',
+                            playing.name || '',
+                            'wide'
+                        );
+                    }
+                    items.appendChild(buildRow('▶', 'Играет в', gameLink));
                 }
 
                 if (music) {
@@ -764,11 +792,17 @@
                     musicLabel.className = 'status-item__label';
                     musicLabel.textContent = 'Слушает ';
 
-                    var trackName = document.createElement('span');
-                    trackName.textContent = (music.artist ? music.artist + ' — ' : '') + music.title;
+                    var trackText = (music.artist ? music.artist + ' — ' : '') + music.title;
+                    var trackHref = music.url || ('https://music.yandex.ru/search?text=' +
+                        encodeURIComponent(((music.artist ? music.artist + ' ' : '') + music.title).trim()));
+                    var trackNode = makeLink(trackHref, trackText);
+
+                    if (music.cover) {
+                        attachHoverPreview(trackNode, music.cover, trackText, 'cover');
+                    }
 
                     musicLine.appendChild(musicLabel);
-                    musicLine.appendChild(trackName);
+                    musicLine.appendChild(trackNode);
                     musicBody.appendChild(musicLine);
                     musicBody.appendChild(musicEl);
 
@@ -779,14 +813,22 @@
                 }
 
                 if (watching) {
-                    items.appendChild(buildRow(
-                        '▸',
-                        'Смотрит',
-                        makeLink(
-                            'https://anivox.fun/anime/' + encodeURIComponent(watching.animeId),
-                            String(watching.title || 'аниме').replace(/^Смотрит\s+/i, '')
-                        )
-                    ));
+                    var animeTitle = String(watching.title || 'аниме').replace(/^Смотрит\s+/i, '');
+                    var animeId = String(watching.animeId || '');
+                    var animeLink = makeLink(
+                        'https://anivox.fun/anime/' + encodeURIComponent(animeId),
+                        animeTitle
+                    );
+                    var posterId = (animeId.match(/\d+/) || [])[0];
+                    if (posterId) {
+                        attachHoverPreview(
+                            animeLink,
+                            'https://anistorage.su/posters/' + posterId + '.jpeg',
+                            animeTitle,
+                            'poster'
+                        );
+                    }
+                    items.appendChild(buildRow('▸', 'Смотрит', animeLink));
                 }
 
                 if (twitch) {
