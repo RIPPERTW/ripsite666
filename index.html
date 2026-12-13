@@ -2,6 +2,9 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=f8899992-4ed2-4922-bd34-4722dd45b26c
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RIPSITE | Главная</title>
     <style>
@@ -483,12 +486,12 @@
 
         <nav>
             <ul>
-                <li><a href="index.html" class="active">Главная</a></li>
-                <li><a href="links.html">Ссылки</a></li>
-                <li><a href="different.html">Разное</a></li>
-                <li><a href="anime.html">Аниме</a></li>
-                <li><a href="movies.html">Фильмы</a></li>
-                <li><a href="games.html">Игры</a></li>
+                <li><a class='active' href='/'>Главная</a></li>
+                <li><a href='/links'>Ссылки</a></li>
+                <li><a href='/different'>Разное</a></li>
+                <li><a href='/anime'>Аниме</a></li>
+                <li><a href='/movies'>Фильмы</a></li>
+                <li><a href='/games'>Игры</a></li>
             </ul>
         </nav>
     </div>
@@ -567,7 +570,7 @@
             <div class="buttons">
                 <a href="files/ripmore/ripmore.user.js" class="btn" target="_blank" rel="noopener">Установить RIPMORE</a>
                 <a href="https://www.tampermonkey.net/" class="btn btn-outline" target="_blank" rel="noopener">Скачать Tampermonkey</a>
-                <a href="ripmore.html" class="btn btn-outline">Настроить RIPMORE</a>
+                <a class='btn btn-outline' href='/ripmore'>Настроить RIPMORE</a>
             </div>
             <p class="ext-note">Если Tampermonkey уже установлен — просто нажми «Установить RIPMORE», откроется окно установки. Если нет — сначала поставь Tampermonkey, потом обнови страницу и нажми установку.</p>
         </div>
@@ -911,6 +914,914 @@
 
             load();
         })();
+    </script>
+
+    <script>
+                (function initTelegramFeed() {
+                    const CHANNEL = 'ripper_cmertanoc';
+                    const PREVIEW_URL = 'https://ripsite666.netlify.app/.netlify/functions/presence?tg=1';
+                    const POSTS_LIMIT = 10;
+
+                    const THEME = {
+                        bg: '#09090f',
+                        card: '#101015',
+                        accent: '#c11f2b',
+                        accentHover: '#d4232f',
+                        text: '#e0e0ff',
+                        textMuted: '#a0a0cc',
+                        border: '#1e1e28',
+                        borderHover: '#2a2a38',
+                        success: '#57cbde'
+                    };
+                    const FONT = "'RIPMORE_Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+                    const FONT_TITLE = "'RIPMORE_Orbitron', 'RIPMORE_Inter', system-ui, sans-serif";
+                    const FONT_MONO = "ui-monospace, Menlo, Consolas, 'Courier New', monospace";
+                    const FONT_EMOJI = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Android Emoji','EmojiSymbols',sans-serif";
+
+                    const WRAP_ID = 'ripper-tg-inline-feed';
+                    const TEXT_CLASS = 'rtg-msg-text';
+
+                    (function ensureScopedFonts() {
+                        const id = 'rtg-scoped-fonts';
+                        if (document.getElementById(id)) return;
+                        const url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap&subset=cyrillic,latin';
+
+                        const applyCss = (css) => {
+                            if (document.getElementById(id)) return;
+                            const renamed = css
+                                .replace(/font-family:\s*['"]?Inter['"]?/gi, "font-family:'RIPMORE_Inter'")
+                                .replace(/font-family:\s*['"]?Orbitron['"]?/gi, "font-family:'RIPMORE_Orbitron'");
+                            const style = document.createElement('style');
+                            style.id = id;
+                            style.textContent = renamed;
+                            (document.head || document.documentElement).appendChild(style);
+                        };
+
+                        fetch(url).then(r => r.text()).then(applyCss).catch(() => { });
+                    })();
+
+                    const style = document.createElement('style');
+                    style.id = 'ripper-tg-inline-styles';
+                    style.textContent = `
+        #${WRAP_ID}{
+            background:${THEME.card};
+            border:1px solid ${THEME.border};
+            border-radius:16px;
+            padding:1.8rem 2.2rem;
+            margin-bottom:2.2rem;
+            font-family:${FONT};
+        }
+        #${WRAP_ID} *{box-sizing:border-box;font-family:inherit}
+
+        .rtg-inline-head{
+            display:flex;align-items:center;gap:12px;
+            margin-bottom:1rem;flex-wrap:wrap;
+        }
+        .rtg-inline-head h3{
+            color:${THEME.accent};
+            font-family:${FONT_TITLE};
+            font-size:1.5rem;font-weight:700;
+            letter-spacing:1.2px;margin:0;
+        }
+
+        #${WRAP_ID} .rtg-feed{
+            display:flex;flex-direction:column;gap:10px;
+            max-height:560px;overflow-y:auto;
+            padding-right:6px;
+            scrollbar-width:thin;scrollbar-color:${THEME.border} transparent;
+        }
+        #${WRAP_ID} .rtg-feed::-webkit-scrollbar{width:6px}
+        #${WRAP_ID} .rtg-feed::-webkit-scrollbar-thumb{background:${THEME.border};border-radius:3px}
+        #${WRAP_ID} .rtg-feed::-webkit-scrollbar-track{background:transparent}
+
+        .rtg-msg{
+            background:${THEME.bg};
+            border:1px solid ${THEME.border};
+            border-radius:12px;
+            padding:10px 14px 8px;
+            font-size:13.5px;line-height:1.5;color:${THEME.text};
+            word-wrap:break-word;overflow-wrap:anywhere;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS},
+        #${WRAP_ID} .${TEXT_CLASS} *{
+            font-family:${FONT} !important;
+            font-size:13.5px !important;
+            line-height:1.5 !important;
+            vertical-align:baseline !important;
+            letter-spacing:normal !important;
+            word-spacing:normal !important;
+            text-transform:none !important;
+            float:none !important;
+            position:static !important;
+
+            font-feature-settings: "kern" 0, "liga" 0, "calt" 0, "clig" 0, "dlig" 0, "hlig" 0 !important;
+            font-variant-ligatures: none !important;
+            font-variant: normal !important;
+            font-kerning: none !important;
+            font-optical-sizing: none !important;
+            text-rendering: geometricPrecision !important;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS}{
+            white-space:pre-wrap;
+            word-wrap:break-word;
+            overflow-wrap:anywhere;
+            color:${THEME.text} !important;
+            font-weight:400 !important;
+            font-style:normal !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} .emoji,
+        #${WRAP_ID} .${TEXT_CLASS} tg-emoji,
+        #${WRAP_ID} .${TEXT_CLASS} tg-emoji *{
+            font-family:${FONT_EMOJI} !important;
+            font-style:normal !important;
+            font-weight:normal !important;
+            font-size:1em !important;
+            line-height:1.5 !important;
+            vertical-align:baseline !important;
+            display:inline !important;
+            width:auto !important;
+            height:auto !important;
+            min-width:0 !important;
+            min-height:0 !important;
+            padding:0 !important;
+            margin:0 !important;
+            border:none !important;
+            background:none !important;
+            background-image:none !important;
+            text-indent:0 !important;
+            box-shadow:none !important;
+            text-decoration:none !important;
+            overflow:visible !important;
+            text-shadow:none !important;
+            -webkit-text-fill-color:currentColor !important;
+            color:inherit !important;
+            font-feature-settings: normal !important;
+            font-variant-ligatures: normal !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} a{
+            color:#6ab2f2 !important;
+            text-decoration:none !important;
+            border-bottom:1px dashed rgba(106,178,242,.35);
+            font-weight:500 !important;
+        }
+        #${WRAP_ID} .${TEXT_CLASS} a:hover{
+            color:#8ec6ff !important;
+            border-bottom-color:#8ec6ff;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} b,
+        #${WRAP_ID} .${TEXT_CLASS} strong{
+            color:#fff !important;
+            font-weight:700 !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} i,
+        #${WRAP_ID} .${TEXT_CLASS} em{
+            font-style:italic !important;
+            color:${THEME.textMuted} !important;
+        }
+        #${WRAP_ID} .${TEXT_CLASS} i .emoji,
+        #${WRAP_ID} .${TEXT_CLASS} em .emoji{
+            font-style:normal !important;
+            color:inherit !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} u{text-decoration:underline !important}
+        #${WRAP_ID} .${TEXT_CLASS} s,
+        #${WRAP_ID} .${TEXT_CLASS} del{text-decoration:line-through !important}
+        #${WRAP_ID} .${TEXT_CLASS} ins{text-decoration:underline !important}
+        #${WRAP_ID} .${TEXT_CLASS} mark{
+            background:rgba(193,31,43,.25) !important;
+            color:inherit !important;
+        }
+        #${WRAP_ID} .${TEXT_CLASS} tg-spoiler{
+            background:${THEME.border} !important;
+            color:transparent !important;
+            border-radius:3px;
+            transition:color .2s,background .2s;
+        }
+        #${WRAP_ID} .${TEXT_CLASS} tg-spoiler:hover{
+            background:transparent !important;
+            color:inherit !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} code{
+            font-family:${FONT_MONO} !important;
+            background:${THEME.card} !important;
+            border:1px solid ${THEME.border};
+            border-radius:4px;
+            padding:0 4px;
+            color:${THEME.text} !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} pre{
+            font-family:${FONT_MONO} !important;
+            background:${THEME.card};
+            border:1px solid ${THEME.border};
+            border-radius:8px;
+            padding:8px 10px;
+            overflow-x:auto;
+            margin:6px 0;
+            line-height:1.4 !important;
+            white-space:pre !important;
+        }
+        #${WRAP_ID} .${TEXT_CLASS} pre code{
+            background:none !important;
+            border:none !important;
+            padding:0 !important;
+            font-family:${FONT_MONO} !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} blockquote{
+            border-left:3px solid ${THEME.accent};
+            padding-left:10px;
+            margin:6px 0;
+            color:${THEME.textMuted} !important;
+        }
+
+        #${WRAP_ID} .${TEXT_CLASS} br{
+            line-height:1.5 !important;
+            font-size:13.5px !important;
+        }
+
+        .rtg-msg-media{
+            margin-top:8px;border-radius:10px;overflow:hidden;
+            background:transparent;
+            line-height:0;
+            max-width:420px;
+            position:relative;
+            display:inline-block;
+        }
+        .rtg-msg-media img{
+            max-width:100%;max-height:320px;
+            width:auto;height:auto;
+            display:block;object-fit:contain;cursor:zoom-in;
+        }
+        .rtg-msg-media.rtg-video{cursor:pointer}
+        .rtg-msg-media.rtg-video img{cursor:pointer}
+        .rtg-msg-media.rtg-video::after{
+            content:'';position:absolute;top:50%;left:50%;
+            transform:translate(-50%,-50%);
+            width:54px;height:54px;border-radius:50%;
+            background:rgba(9,9,15,.72);
+            border:2px solid rgba(255,255,255,.85);
+            box-shadow:0 4px 18px rgba(0,0,0,.6);
+            transition:background .2s,transform .2s;
+            pointer-events:none;z-index:2;
+        }
+        .rtg-msg-media.rtg-video::before{
+            content:'';position:absolute;top:50%;left:50%;
+            transform:translate(-38%,-50%);
+            width:0;height:0;border-style:solid;
+            border-width:11px 0 11px 18px;
+            border-color:transparent transparent transparent #fff;
+            z-index:3;pointer-events:none;
+            filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));
+        }
+        .rtg-msg-media.rtg-video:hover::after{
+            background:rgba(193,31,43,.85);
+            transform:translate(-50%,-50%) scale(1.08);
+        }
+        .rtg-msg-media.rtg-video .rtg-video-label{
+            position:absolute;bottom:8px;right:8px;
+            background:rgba(9,9,15,.78);color:#fff;
+            font-family:${FONT};font-size:11px;font-weight:600;
+            padding:3px 8px;border-radius:6px;line-height:1.3;
+            z-index:3;pointer-events:none;
+        }
+
+        .rtg-msg-foot{
+            display:flex;align-items:center;justify-content:flex-end;
+            gap:10px;margin-top:6px;
+        }
+        .rtg-msg-views{
+            font-size:10.5px;color:${THEME.textMuted};
+            font-variant-numeric:tabular-nums;
+            display:inline-flex;align-items:center;gap:5px;
+        }
+        .rtg-msg-views svg{width:13px;height:13px;fill:currentColor;opacity:.75}
+        .rtg-msg-time{
+            font-size:10.5px;color:${THEME.textMuted};
+            font-variant-numeric:tabular-nums;
+            display:inline-flex;align-items:center;gap:5px;
+        }
+        .rtg-msg-time svg{width:11px;height:11px;fill:currentColor;opacity:.7}
+
+        .rtg-skeleton{display:flex;flex-direction:column;gap:10px}
+        .rtg-skel-msg{
+            background:${THEME.bg};border:1px solid ${THEME.border};
+            border-radius:12px;padding:12px;
+            display:flex;flex-direction:column;gap:8px;
+        }
+        .rtg-skel-line{
+            height:11px;border-radius:5px;
+            background:linear-gradient(90deg,${THEME.border} 0%,#2a2a38 50%,${THEME.border} 100%);
+            background-size:200% 100%;
+            animation:rtgShimmerInline 1.4s ease-in-out infinite;
+        }
+        .rtg-skel-line.w1{width:100%}
+        .rtg-skel-line.w2{width:82%}
+        .rtg-skel-line.w3{width:55%}
+        .rtg-skel-line.time{width:60px;height:9px;align-self:flex-end}
+        @keyframes rtgShimmerInline{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+        .rtg-state{
+            padding:32px 20px;text-align:center;
+            display:flex;flex-direction:column;align-items:center;gap:12px;
+            color:${THEME.textMuted};font-size:13px;line-height:1.5;
+        }
+        .rtg-state-icon{
+            width:48px;height:48px;border-radius:50%;
+            display:inline-flex;align-items:center;justify-content:center;
+            background:rgba(193,31,43,.12);border:1px solid rgba(193,31,43,.3);
+            color:${THEME.accent};
+        }
+        .rtg-state-icon svg{width:22px;height:22px;fill:currentColor}
+        .rtg-state.error .rtg-state-icon{background:rgba(229,115,115,.12);border-color:rgba(229,115,115,.3);color:#e57373}
+        .rtg-state-title{font-family:${FONT_TITLE};font-weight:700;font-size:13px;letter-spacing:.5px;color:#fff}
+        .rtg-state-text{max-width:280px}
+        .rtg-retry{
+            margin-top:4px;padding:8px 16px;border-radius:9px;
+            background:${THEME.accent};border:1px solid ${THEME.accent};
+            color:#fff;cursor:pointer;
+            font-family:${FONT_TITLE};font-weight:700;
+            font-size:11px;letter-spacing:.8px;text-transform:uppercase;
+            transition:background .15s,transform .15s;
+        }
+        .rtg-retry:hover{background:${THEME.accentHover};transform:translateY(-1px)}
+
+        #ripper-tg-viewer-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 15, 0.96);
+            backdrop-filter: blur(8px);
+            z-index: 2147483647;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: ${FONT};
+        }
+        #ripper-tg-viewer-modal.open { display: flex; }
+        #ripper-tg-viewer-modal .rtgv-content {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #ripper-tg-viewer-modal .rtgv-image {
+            max-width: 100%;
+            max-height: 92vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,.6);
+            user-select: none;
+        }
+        #ripper-tg-viewer-modal .rtgv-close {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,.8);
+            font-size: 2.8rem;
+            cursor: pointer;
+            z-index: 20;
+            line-height: 1;
+            padding: 5px 12px;
+            transition: color .2s;
+        }
+        #ripper-tg-viewer-modal .rtgv-close:hover { color: #ff4d4d; }
+        #ripper-tg-viewer-modal .rtgv-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255,255,255,.75);
+            font-size: 4.5rem;
+            font-weight: 300;
+            cursor: pointer;
+            padding: 20px 15px;
+            line-height: 1;
+            transition: all .2s ease;
+            z-index: 10;
+            text-shadow: 0 2px 10px rgba(0,0,0,.7);
+            display: none;
+        }
+        #ripper-tg-viewer-modal .rtgv-nav:hover {
+            color: white;
+            transform: translateY(-50%) scale(1.15);
+        }
+        #ripper-tg-viewer-modal .rtgv-nav.left { left: 10px; }
+        #ripper-tg-viewer-modal .rtgv-nav.right { right: 10px; }
+        #ripper-tg-viewer-modal .rtgv-counter {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,.7);
+            font-size: 1rem;
+            background: rgba(0,0,0,.5);
+            padding: 6px 18px;
+            border-radius: 30px;
+            display: none;
+        }
+
+        @media (max-width:640px){
+            #${WRAP_ID}{padding:1.4rem 1.2rem;margin-bottom:1.8rem}
+            .rtg-inline-head h3{font-size:1.3rem}
+            #${WRAP_ID} .rtg-feed{max-height:460px}
+            .rtg-msg-media{max-width:100%}
+            .rtg-msg-media img{max-height:240px}
+            #${WRAP_ID} .${TEXT_CLASS},
+            #${WRAP_ID} .${TEXT_CLASS} *{font-size:13px !important}
+        }
+    `;
+                    (document.head || document.documentElement).appendChild(style);
+
+                    let tgViewerImages = [];
+                    let tgViewerIndex = 0;
+                    let tgViewerModal = null;
+                    let tgViewerImgEl = null;
+                    let tgViewerCounterEl = null;
+                    let tgViewerLeftBtn = null;
+                    let tgViewerRightBtn = null;
+
+                    function tgEnsureViewer() {
+                        if (tgViewerModal && document.body.contains(tgViewerModal)) return;
+                        tgViewerModal = document.createElement('div');
+                        tgViewerModal.id = 'ripper-tg-viewer-modal';
+                        tgViewerModal.innerHTML = `
+            <div class="rtgv-content">
+                <button class="rtgv-close" aria-label="Закрыть">×</button>
+                <button class="rtgv-nav left" aria-label="Назад">‹</button>
+                <img class="rtgv-image" src="" alt="">
+                <button class="rtgv-nav right" aria-label="Вперёд">›</button>
+                <div class="rtgv-counter"></div>
+            </div>
+        `;
+                        document.body.appendChild(tgViewerModal);
+
+                        tgViewerImgEl = tgViewerModal.querySelector('.rtgv-image');
+                        tgViewerCounterEl = tgViewerModal.querySelector('.rtgv-counter');
+                        tgViewerLeftBtn = tgViewerModal.querySelector('.rtgv-nav.left');
+                        tgViewerRightBtn = tgViewerModal.querySelector('.rtgv-nav.right');
+
+                        tgViewerModal.querySelector('.rtgv-close').addEventListener('click', tgCloseViewer);
+                        tgViewerLeftBtn.addEventListener('click', tgPrevViewerImage);
+                        tgViewerRightBtn.addEventListener('click', tgNextViewerImage);
+
+                        tgViewerModal.addEventListener('click', (e) => {
+                            if (e.target === tgViewerModal) tgCloseViewer();
+                        });
+
+                        document.addEventListener('keydown', tgOnViewerKey, true);
+                    }
+
+                    function tgOnViewerKey(e) {
+                        if (!tgViewerModal || !tgViewerModal.classList.contains('open')) return;
+                        if (e.key === 'Escape') { e.preventDefault(); tgCloseViewer(); }
+                        if (e.key === 'ArrowRight') { e.preventDefault(); tgNextViewerImage(); }
+                        if (e.key === 'ArrowLeft') { e.preventDefault(); tgPrevViewerImage(); }
+                    }
+
+                    function tgUpdateViewer() {
+                        if (!tgViewerImages.length) return;
+                        tgViewerImgEl.src = tgViewerImages[tgViewerIndex];
+                        const multiple = tgViewerImages.length > 1;
+                        tgViewerLeftBtn.style.display = multiple ? 'block' : 'none';
+                        tgViewerRightBtn.style.display = multiple ? 'block' : 'none';
+                        tgViewerCounterEl.style.display = multiple ? 'block' : 'none';
+                        if (multiple) {
+                            tgViewerCounterEl.textContent = `${tgViewerIndex + 1} / ${tgViewerImages.length}`;
+                        }
+                    }
+
+                    function tgOpenViewer(urls, startIndex) {
+                        tgEnsureViewer();
+                        tgViewerImages = Array.isArray(urls) ? urls.filter(Boolean) : [urls];
+                        tgViewerIndex = Math.max(0, Math.min(startIndex || 0, tgViewerImages.length - 1));
+                        tgUpdateViewer();
+                        tgViewerModal.classList.add('open');
+                        tgViewerModal.style.display = 'flex';
+                    }
+
+                    function tgCloseViewer() {
+                        if (!tgViewerModal) return;
+                        tgViewerModal.classList.remove('open');
+                        tgViewerModal.style.display = 'none';
+                        tgViewerImgEl.src = '';
+                    }
+
+                    function tgNextViewerImage() {
+                        if (tgViewerImages.length < 2) return;
+                        tgViewerIndex = (tgViewerIndex + 1) % tgViewerImages.length;
+                        tgUpdateViewer();
+                    }
+
+                    function tgPrevViewerImage() {
+                        if (tgViewerImages.length < 2) return;
+                        tgViewerIndex = (tgViewerIndex - 1 + tgViewerImages.length) % tgViewerImages.length;
+                        tgUpdateViewer();
+                    }
+
+                    function escapeHtml(str) {
+                        return String(str == null ? '' : str)
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/"/g, '&quot;')
+                            .replace(/'/g, '&#39;');
+                    }
+
+                    function formatTime(iso) {
+                        if (!iso) return '';
+                        const d = new Date(iso);
+                        if (isNaN(d.getTime())) return '';
+                        const now = new Date();
+                        const diffMs = now - d;
+                        const diffMin = Math.round(diffMs / 60000);
+                        if (diffMin < 1) return 'только что';
+                        if (diffMin < 60) return `${diffMin} мин назад`;
+                        const diffH = Math.round(diffMin / 60);
+                        if (diffH < 24 && d.toDateString() === now.toDateString()) {
+                            return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                        }
+                        const yesterday = new Date(now);
+                        yesterday.setDate(now.getDate() - 1);
+                        if (d.toDateString() === yesterday.toDateString()) {
+                            return 'вчера, ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                        }
+                        return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                    }
+
+                    function formatViews(n) {
+                        if (n == null) return '';
+                        const num = Number(n);
+                        if (!isFinite(num) || num < 0) return '';
+                        if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+                        if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+                        return String(num);
+                    }
+
+                    function skeletonHtml() {
+                        const one = `<div class="rtg-skel-msg">
+            <div class="rtg-skel-line w1"></div>
+            <div class="rtg-skel-line w2"></div>
+            <div class="rtg-skel-line w3"></div>
+            <div class="rtg-skel-line time"></div>
+        </div>`;
+                        return `<div class="rtg-skeleton">${one.repeat(3)}</div>`;
+                    }
+
+                    function stateHtml(type, title, text, showRetry) {
+                        const icons = {
+                            error: '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>',
+                            empty: '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3 12H7v-2h10v2zm0-3H7V9h10v2zm0-3H7V6h10v2z"/></svg>'
+                        };
+                        return `<div class="rtg-state ${type}">
+            <div class="rtg-state-icon">${icons[type] || icons.empty}</div>
+            <div class="rtg-state-title">${escapeHtml(title)}</div>
+            <div class="rtg-state-text">${escapeHtml(text)}</div>
+            ${showRetry ? '<button type="button" class="rtg-retry" data-rtg="retry">Повторить</button>' : ''}
+        </div>`;
+                    }
+
+                    function sanitizeText(rootEl) {
+                        rootEl.querySelectorAll('[style]').forEach(el => el.removeAttribute('style'));
+                        rootEl.querySelectorAll('[align],[valign],[dir]').forEach(el => {
+                            el.removeAttribute('align');
+                            el.removeAttribute('valign');
+                            el.removeAttribute('dir');
+                        });
+
+                        rootEl.querySelectorAll('tg-emoji').forEach(el => {
+                            const ch = el.getAttribute('data-emoji')
+                                || el.getAttribute('alt')
+                                || el.getAttribute('title')
+                                || (el.textContent || '').trim()
+                                || '';
+                            const span = document.createElement('span');
+                            span.className = 'emoji';
+                            span.textContent = ch;
+                            el.replaceWith(span);
+                        });
+
+                        rootEl.querySelectorAll('i.emoji, em.emoji, i.tg-emoji, em.tg-emoji').forEach(el => {
+                            const ch = el.getAttribute('alt')
+                                || el.getAttribute('title')
+                                || (el.textContent || '').trim()
+                                || '';
+                            const span = document.createElement('span');
+                            span.className = 'emoji';
+                            span.textContent = ch;
+                            el.replaceWith(span);
+                        });
+
+                        rootEl.querySelectorAll('i, em').forEach(el => {
+                            if (!el.textContent.trim() && !el.querySelector('img, br')) {
+                                el.remove();
+                            }
+                        });
+                    }
+
+                    function parsePosts(html) {
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+                        const blocks = doc.querySelectorAll('.tgme_widget_message');
+                        if (!blocks.length) return [];
+
+                        return Array.from(blocks).slice(-POSTS_LIMIT).map(block => {
+                            const textEl = block.querySelector('.tgme_widget_message_text');
+                            let textHtml = '';
+                            if (textEl) {
+                                const clone = textEl.cloneNode(true);
+                                clone.querySelectorAll('script').forEach(s => s.remove());
+                                clone.querySelectorAll('*').forEach(el => {
+                                    Array.from(el.attributes).forEach(attr => {
+                                        if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+                                    });
+                                });
+                                sanitizeText(clone);
+                                textHtml = clone.innerHTML;
+                            }
+
+                            const timeEl = block.querySelector('time[datetime]');
+                            const iso = timeEl ? timeEl.getAttribute('datetime') : '';
+
+                            let views = null;
+                            const viewsEl = block.querySelector('.tgme_widget_message_views');
+                            if (viewsEl) {
+                                const raw = (viewsEl.textContent || '').trim();
+                                if (raw) {
+                                    const m = raw.match(/^([\d.,]+)\s*([KkMm])?$/);
+                                    if (m) {
+                                        let num = parseFloat(m[1].replace(',', '.'));
+                                        if (m[2]) {
+                                            const suffix = m[2].toLowerCase();
+                                            if (suffix === 'k') num *= 1000;
+                                            else if (suffix === 'm') num *= 1000000;
+                                        }
+                                        if (isFinite(num)) views = Math.round(num);
+                                    } else {
+                                        const digits = raw.replace(/[^\d]/g, '');
+                                        if (digits) views = parseInt(digits, 10);
+                                    }
+                                }
+                            }
+
+                            let mediaHtml = '';
+                            let mediaType = 'photo';
+                            let durationText = '';
+                            let mediaUrls = [];
+
+                            const videoPlayer = block.querySelector('.tgme_widget_message_video_player');
+                            const videoThumb = block.querySelector('.tgme_widget_message_video_thumb');
+
+                            if (videoPlayer || videoThumb) {
+                                mediaType = 'video';
+                                let thumbUrl = '';
+                                let rawThumbUrl = '';
+                                const thumbEl = videoThumb || (videoPlayer && videoPlayer.querySelector('.tgme_widget_message_video_thumb'));
+                                if (thumbEl) {
+                                    const styleAttr = thumbEl.getAttribute('style') || '';
+                                    const m = styleAttr.match(/url\(['"]?([^'")]+)['"]?\)/);
+                                    if (m) {
+                                        rawThumbUrl = m[1];
+                                        thumbUrl = m[1].replace(/"/g, '&quot;');
+                                    }
+                                }
+                                const durEl = block.querySelector('.tgme_widget_message_video_duration');
+                                if (durEl) durationText = (durEl.textContent || '').trim();
+                                if (!durationText && videoPlayer) {
+                                    const durEl2 = videoPlayer.querySelector('.tgme_widget_message_video_duration');
+                                    if (durEl2) durationText = (durEl2.textContent || '').trim();
+                                }
+                                if (thumbUrl) {
+                                    const label = durationText ? `<span class="rtg-video-label">${escapeHtml(durationText)}</span>` : '';
+                                    mediaHtml = `<div class="rtg-msg-media rtg-video"><img src="${thumbUrl}" loading="lazy" alt="">${label}</div>`;
+                                    mediaUrls = [rawThumbUrl];
+                                }
+                            }
+
+                            if (!mediaHtml) {
+                                mediaType = 'photo';
+                                const photoWraps = block.querySelectorAll('.tgme_widget_message_photo_wrap');
+                                const rawUrls = [];
+                                photoWraps.forEach((pw) => {
+                                    const styleAttr = pw.getAttribute('style') || '';
+                                    const m = styleAttr.match(/url\(['"]?([^'")]+)['"]?\)/);
+                                    if (m && m[1]) rawUrls.push(m[1]);
+                                });
+                                if (rawUrls.length) {
+                                    mediaUrls = rawUrls;
+                                    mediaHtml = rawUrls.map((u) => {
+                                        const url = u.replace(/"/g, '&quot;');
+                                        return `<div class="rtg-msg-media"><img src="${url}" loading="lazy" alt=""></div>`;
+                                    }).join('');
+                                }
+                            }
+                            if (!mediaHtml) {
+                                const sticker = block.querySelector('.tgme_widget_message_sticker');
+                                if (sticker) {
+                                    const img = sticker.querySelector('img');
+                                    if (img && img.src) {
+                                        mediaHtml = `<div class="rtg-msg-media"><img src="${img.src.replace(/"/g, '&quot;')}" loading="lazy" alt=""></div>`;
+                                        mediaUrls = [img.src];
+                                    }
+                                }
+                            }
+
+                            return { textHtml, iso, mediaHtml, mediaType, views, mediaUrls };
+                        });
+                    }
+
+                    function buildWrapper() {
+                        const wrap = document.createElement('div');
+                        wrap.id = WRAP_ID;
+                        wrap.innerHTML = `
+            <div class="rtg-inline-head">
+                <h3></h3>
+            </div>
+            <div class="rtg-feed"></div>
+        `;
+                        return wrap;
+                    }
+
+                    function renderPosts(feedEl, posts) {
+                        if (!posts.length) {
+                            feedEl.innerHTML = stateHtml('empty', 'Постов не найдено', 'Канал может быть закрытым, или preview-версия t.me недоступна.', true);
+                            return;
+                        }
+
+                        feedEl.innerHTML = '';
+
+                        const allImageUrls = [];
+                        posts.forEach(p => {
+                            if (p.mediaUrls && p.mediaUrls.length) {
+                                p.mediaUrls.forEach(u => { if (u) allImageUrls.push(u); });
+                            }
+                        });
+
+                        posts.forEach((p) => {
+                            const wrap = document.createElement('div');
+                            wrap.className = 'rtg-msg';
+
+                            let textHtml = p.textHtml || '';
+                            if (!textHtml && !p.mediaHtml) {
+                                textHtml = `<span style="color:${THEME.textMuted};font-style:italic">[пустое сообщение]</span>`;
+                            }
+
+                            const textBlock = textHtml ? `<div class="${TEXT_CLASS}">${textHtml}</div>` : '';
+                            const mediaBlock = p.mediaHtml || '';
+
+                            const viewsNum = p.views;
+                            const viewsStr = viewsNum != null ? formatViews(viewsNum) : '';
+                            const viewsBlock = viewsStr
+                                ? `<span class="rtg-msg-views" title="${escapeHtml(String(viewsNum))} просмотров">
+                       <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                       ${escapeHtml(viewsStr)}
+                   </span>`
+                                : '';
+
+                            const timeStr = formatTime(p.iso);
+                            const timeBlock = `<span class="rtg-msg-time">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm.5 5v5.25l4.5 2.67-.75 1.23L11 13V7h1.5z"/></svg>
+                        ${escapeHtml(timeStr || '—')}
+                    </span>`;
+
+                            const footBlock = `<div class="rtg-msg-foot">${viewsBlock}${timeBlock}</div>`;
+
+                            wrap.innerHTML = textBlock + mediaBlock + footBlock;
+
+                            const mediaEls = Array.from(wrap.querySelectorAll('.rtg-msg-media'));
+                            mediaEls.forEach((mediaEl) => {
+                                const img = mediaEl.querySelector('img');
+                                if (!img) return;
+                                if (p.mediaType === 'video') {
+                                    mediaEl.addEventListener('click', () => {
+                                        const target = `https://t.me/${CHANNEL}`;
+                                        window.open(target, '_blank', 'noopener');
+                                    });
+                                } else {
+                                    img.addEventListener('click', () => {
+                                        if (!img.src) return;
+                                        const idx = allImageUrls.indexOf(img.src);
+                                        tgOpenViewer(allImageUrls, idx >= 0 ? idx : 0);
+                                    });
+                                }
+                            });
+
+                            feedEl.appendChild(wrap);
+                        });
+
+                        const scrollToBottom = () => {
+                            feedEl.scrollTop = feedEl.scrollHeight;
+                        };
+                        scrollToBottom();
+                        requestAnimationFrame(scrollToBottom);
+                        setTimeout(scrollToBottom, 50);
+                        setTimeout(scrollToBottom, 200);
+                    }
+
+                    function renderError(feedEl, text) {
+                        feedEl.innerHTML = stateHtml('error', 'Ошибка загрузки', text, true);
+                    }
+
+                    function loadMessages(feedEl) {
+                        feedEl.innerHTML = skeletonHtml();
+
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 15000);
+                        fetch(PREVIEW_URL, {
+                            cache: 'no-store',
+                            signal: controller.signal,
+                            headers: {
+                                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                                'Pragma': 'no-cache',
+                                'Expires': '0'
+                            }
+                        }).then((resp) => {
+                            clearTimeout(timeoutId);
+                            if (!resp.ok) {
+                                renderError(feedEl, `HTTP ${resp.status}. Telegram вернул ошибку.`);
+                                return null;
+                            }
+                            return resp.text();
+                        }).then((html) => {
+                            if (html === null) return;
+                            try {
+                                const posts = parsePosts(html);
+                                renderPosts(feedEl, posts);
+                            } catch (e) {
+                                console.error('[RIPSITE TG] parse error:', e);
+                                renderError(feedEl, 'Не удалось разобрать ответ Telegram: ' + e.message);
+                            }
+                        }).catch((e) => {
+                            clearTimeout(timeoutId);
+                            if (e && e.name === 'AbortError') {
+                                renderError(feedEl, 'Таймаут запроса. Telegram не ответил за 15 секунд.');
+                            } else {
+                                renderError(feedEl, 'Сеть недоступна. Проверьте подключение к t.me.');
+                            }
+                        });
+                    }
+
+                    function insertFeed() {
+                        const main = document.querySelector('main');
+                        if (!main) return false;
+
+                        const cards = Array.from(main.querySelectorAll('.card'));
+                        const aboutCard = cards.find(c => {
+                            const h3 = c.querySelector('h3');
+                            return h3 && /обо\s*мне/i.test(h3.textContent);
+                        });
+
+                        if (!aboutCard) return false;
+                        if (document.getElementById(WRAP_ID)) return true;
+
+                        const wrap = buildWrapper();
+                        const feedEl = wrap.querySelector('.rtg-feed');
+
+                        aboutCard.parentNode.insertBefore(wrap, aboutCard);
+
+                        feedEl.addEventListener('click', (e) => {
+                            const retry = e.target.closest('[data-rtg="retry"]');
+                            if (retry) {
+                                e.preventDefault();
+                                loadMessages(feedEl);
+                            }
+                        });
+
+                        loadMessages(feedEl);
+                        return true;
+                    }
+
+                    let attempts = 0;
+                    const MAX_ATTEMPTS = 30;
+                    const timer = setInterval(() => {
+                        attempts++;
+                        if (insertFeed() || attempts >= MAX_ATTEMPTS) {
+                            clearInterval(timer);
+                        }
+                    }, 300);
+
+                    const mo = new MutationObserver(() => {
+                        if (insertFeed()) mo.disconnect();
+                    });
+                    mo.observe(document.documentElement, { childList: true, subtree: true });
+
+                })();
+
     </script>
 </body>
 </html>
