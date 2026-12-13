@@ -2,6 +2,9 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=f8899992-4ed2-4922-bd34-4722dd45b26c
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RIPSITE | Главная</title>
     <style>
@@ -483,12 +486,12 @@
 
         <nav>
             <ul>
-                <li><a href="index.html" class="active">Главная</a></li>
-                <li><a href="links.html">Ссылки</a></li>
-                <li><a href="different.html">Разное</a></li>
-                <li><a href="anime.html">Аниме</a></li>
-                <li><a href="movies.html">Фильмы</a></li>
-                <li><a href="games.html">Игры</a></li>
+                <li><a class='active' href='/'>Главная</a></li>
+                <li><a href='/links'>Ссылки</a></li>
+                <li><a href='/different'>Разное</a></li>
+                <li><a href='/anime'>Аниме</a></li>
+                <li><a href='/movies'>Фильмы</a></li>
+                <li><a href='/games'>Игры</a></li>
             </ul>
         </nav>
     </div>
@@ -567,7 +570,7 @@
             <div class="buttons">
                 <a href="files/ripmore/ripmore.user.js" class="btn" target="_blank" rel="noopener">Установить RIPMORE</a>
                 <a href="https://www.tampermonkey.net/" class="btn btn-outline" target="_blank" rel="noopener">Скачать Tampermonkey</a>
-                <a href="ripmore.html" class="btn btn-outline">Настроить RIPMORE</a>
+                <a class='btn btn-outline' href='/ripmore'>Настроить RIPMORE</a>
             </div>
             <p class="ext-note">Если Tampermonkey уже установлен — просто нажми «Установить RIPMORE», откроется окно установки. Если нет — сначала поставь Tampermonkey, потом обнови страницу и нажми установку.</p>
         </div>
@@ -1579,6 +1582,7 @@
                             let mediaHtml = '';
                             let mediaType = 'photo';
                             let durationText = '';
+                            let mediaUrls = [];
 
                             const videoPlayer = block.querySelector('.tgme_widget_message_video_player');
                             const videoThumb = block.querySelector('.tgme_widget_message_video_thumb');
@@ -1586,11 +1590,15 @@
                             if (videoPlayer || videoThumb) {
                                 mediaType = 'video';
                                 let thumbUrl = '';
+                                let rawThumbUrl = '';
                                 const thumbEl = videoThumb || (videoPlayer && videoPlayer.querySelector('.tgme_widget_message_video_thumb'));
                                 if (thumbEl) {
                                     const styleAttr = thumbEl.getAttribute('style') || '';
                                     const m = styleAttr.match(/url\(['"]?([^'")]+)['"]?\)/);
-                                    if (m) thumbUrl = m[1].replace(/"/g, '&quot;');
+                                    if (m) {
+                                        rawThumbUrl = m[1];
+                                        thumbUrl = m[1].replace(/"/g, '&quot;');
+                                    }
                                 }
                                 const durEl = block.querySelector('.tgme_widget_message_video_duration');
                                 if (durEl) durationText = (durEl.textContent || '').trim();
@@ -1600,20 +1608,26 @@
                                 }
                                 if (thumbUrl) {
                                     const label = durationText ? `<span class="rtg-video-label">${escapeHtml(durationText)}</span>` : '';
-                                    mediaHtml = `<div class="rtg-msg-media rtg-video"><img src="${thumbUrl}" loading="lazy" alt="">${label}</div>`;
+                                    mediaHtml = `<div class="rtg-msg-media rtg-video"><img src="${thumbUrl}" decoding="async" alt="">${label}</div>`;
+                                    mediaUrls = [rawThumbUrl];
                                 }
                             }
 
                             if (!mediaHtml) {
                                 mediaType = 'photo';
-                                const photoWrap = block.querySelector('.tgme_widget_message_photo_wrap');
-                                if (photoWrap) {
-                                    const styleAttr = photoWrap.getAttribute('style') || '';
+                                const photoWraps = block.querySelectorAll('.tgme_widget_message_photo_wrap');
+                                const rawUrls = [];
+                                photoWraps.forEach((pw) => {
+                                    const styleAttr = pw.getAttribute('style') || '';
                                     const m = styleAttr.match(/url\(['"]?([^'")]+)['"]?\)/);
-                                    if (m) {
-                                        const url = m[1].replace(/"/g, '&quot;');
-                                        mediaHtml = `<div class="rtg-msg-media"><img src="${url}" loading="lazy" alt=""></div>`;
-                                    }
+                                    if (m && m[1]) rawUrls.push(m[1]);
+                                });
+                                if (rawUrls.length) {
+                                    mediaUrls = rawUrls;
+                                    mediaHtml = rawUrls.map((u) => {
+                                        const url = u.replace(/"/g, '&quot;');
+                                        return `<div class="rtg-msg-media"><img src="${url}" decoding="async" alt=""></div>`;
+                                    }).join('');
                                 }
                             }
                             if (!mediaHtml) {
@@ -1621,12 +1635,13 @@
                                 if (sticker) {
                                     const img = sticker.querySelector('img');
                                     if (img && img.src) {
-                                        mediaHtml = `<div class="rtg-msg-media"><img src="${img.src.replace(/"/g, '&quot;')}" loading="lazy" alt=""></div>`;
+                                        mediaHtml = `<div class="rtg-msg-media"><img src="${img.src.replace(/"/g, '&quot;')}" decoding="async" alt=""></div>`;
+                                        mediaUrls = [img.src];
                                     }
                                 }
                             }
 
-                            return { textHtml, iso, mediaHtml, mediaType, views };
+                            return { textHtml, iso, mediaHtml, mediaType, views, mediaUrls };
                         });
                     }
 
@@ -1652,8 +1667,9 @@
 
                         const allImageUrls = [];
                         posts.forEach(p => {
-                            const imgMatch = p.mediaHtml && p.mediaHtml.match(/<img src="([^"]+)"/);
-                            if (imgMatch) allImageUrls.push(imgMatch[1].replace(/&quot;/g, '"'));
+                            if (p.mediaUrls && p.mediaUrls.length) {
+                                p.mediaUrls.forEach(u => { if (u) allImageUrls.push(u); });
+                            }
                         });
 
                         posts.forEach((p) => {
@@ -1687,9 +1703,10 @@
 
                             wrap.innerHTML = textBlock + mediaBlock + footBlock;
 
-                            const mediaEl = wrap.querySelector('.rtg-msg-media');
-                            const img = wrap.querySelector('.rtg-msg-media img');
-                            if (img) {
+                            const mediaEls = Array.from(wrap.querySelectorAll('.rtg-msg-media'));
+                            mediaEls.forEach((mediaEl) => {
+                                const img = mediaEl.querySelector('img');
+                                if (!img) return;
                                 if (p.mediaType === 'video') {
                                     mediaEl.addEventListener('click', () => {
                                         const target = `https://t.me/${CHANNEL}`;
@@ -1702,7 +1719,7 @@
                                         tgOpenViewer(allImageUrls, idx >= 0 ? idx : 0);
                                     });
                                 }
-                            }
+                            });
 
                             feedEl.appendChild(wrap);
                         });
@@ -1727,12 +1744,7 @@
                         const timeoutId = setTimeout(() => controller.abort(), 15000);
                         fetch(PREVIEW_URL, {
                             cache: 'no-store',
-                            signal: controller.signal,
-                            headers: {
-                                'Cache-Control': 'no-cache, no-store, must-revalidate',
-                                'Pragma': 'no-cache',
-                                'Expires': '0'
-                            }
+                            signal: controller.signal
                         }).then((resp) => {
                             clearTimeout(timeoutId);
                             if (!resp.ok) {
