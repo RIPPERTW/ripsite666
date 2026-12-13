@@ -1744,12 +1744,7 @@
                         const timeoutId = setTimeout(() => controller.abort(), 15000);
                         fetch(PREVIEW_URL, {
                             cache: 'no-store',
-                            signal: controller.signal,
-                            headers: {
-                                'Cache-Control': 'no-cache, no-store, must-revalidate',
-                                'Pragma': 'no-cache',
-                                'Expires': '0'
-                            }
+                            signal: controller.signal
                         }).then((resp) => {
                             clearTimeout(timeoutId);
                             if (!resp.ok) {
