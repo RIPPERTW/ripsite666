@@ -526,9 +526,38 @@
             <h3>Приложение</h3>
             <p>Мобильная и десктопная версии приложения уже доступны для скачивания.</p>
             <div class="buttons">
-                <a href="https://drive.google.com/file/d/12YOzC3WIbT17gyojhy44ZqRT4pugp3gL/view?usp=drive_link" class="btn" target="_blank" rel="noopener">Скачать для телефона</a>
-                <a href="https://github.com/RIPPERTW/ripsite666/releases" class="btn" target="_blank" rel="noopener">Скачать для ПК</a>
+                <a id="download-phone" href="https://github.com/RIPPERTW/ripsite666/releases/latest" class="btn" target="_blank" rel="noopener">Скачать для телефона</a>
+                <a id="download-pc" href="https://github.com/RIPPERTW/ripsite666/releases/latest" class="btn" target="_blank" rel="noopener">Скачать для ПК</a>
             </div>
+            <p class="ext-note" id="download-note"></p>
+            <script>
+                (function () {
+                    var API = 'https://api.github.com/repos/RIPPERTW/ripsite666/releases/latest';
+                    var pc = document.getElementById('download-pc');
+                    var phone = document.getElementById('download-phone');
+                    var note = document.getElementById('download-note');
+                    if (!pc || !phone) return;
+
+                    fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (release) {
+                            if (!release || !Array.isArray(release.assets)) return;
+                            var setup = '';
+                            var apk = '';
+                            release.assets.forEach(function (asset) {
+                                var name = asset && asset.name ? asset.name : '';
+                                if (!setup && /^RIPSITE-Setup-.*\.exe$/i.test(name)) setup = asset.browser_download_url;
+                                if (!apk && /^RIPSITE-Android-.*\.apk$/i.test(name)) apk = asset.browser_download_url;
+                            });
+                            if (setup) pc.href = setup;
+                            if (apk) phone.href = apk;
+                            if (note && release.tag_name) {
+                                note.textContent = 'Последняя версия: ' + String(release.tag_name).replace(/^[^0-9]+/, '');
+                            }
+                        })
+                        .catch(function () {});
+                })();
+            </script>
         </div>
 
         <div class="card">
@@ -828,7 +857,7 @@
                             'poster'
                         );
                     }
-                    items.appendChild(buildRow('▸', 'Смотрит', animeLink));
+                    items.appendChild(buildRow('▶', 'Смотрит', animeLink));
                 }
 
                 if (twitch) {
@@ -843,7 +872,7 @@
                             '-320x180.jpg?t=' + Date.now(),
                         twitch.channel
                     );
-                    items.appendChild(buildRow('▸', 'Смотрит', tLink));
+                    items.appendChild(buildRow('▶', 'Смотрит', tLink));
                 }
 
                 if (youtube) {
@@ -855,7 +884,7 @@
                             youtube.title
                         );
                     }
-                    items.appendChild(buildRow('▸', 'Смотрит', yLink));
+                    items.appendChild(buildRow('▶', 'Смотрит', yLink));
                 }
             }
 
