@@ -486,12 +486,12 @@
 
         <nav>
             <ul>
-                <li><a class='active' href='/'>Главная</a></li>
-                <li><a href='/links'>Ссылки</a></li>
-                <li><a href='/different'>Разное</a></li>
-                <li><a href='/anime'>Аниме</a></li>
-                <li><a href='/movies'>Фильмы</a></li>
-                <li><a href='/games'>Игры</a></li>
+                <li><a class='active' href=''>Главная</a></li>
+                <li><a href='links.html'>Ссылки</a></li>
+                <li><a href='different.html'>Разное</a></li>
+                <li><a href='anime.html'>Аниме</a></li>
+                <li><a href='movies.html'>Фильмы</a></li>
+                <li><a href='games.html'>Игры</a></li>
             </ul>
         </nav>
     </div>
@@ -714,17 +714,6 @@
                 link.addEventListener('mouseleave', scheduleHidePreview);
             }
 
-            /* --- рендер статуса --- */
-
-            function lastSeenText(seconds) {
-                if (!seconds || seconds === -1) return 'Был(-а) в сети: недавно';
-                var diff = Date.now() - seconds * 1000;
-                if (diff < 0) diff = 0;
-                if (diff < 60000) return 'Был(-а) в сети: ' + Math.floor(diff / 1000) + ' секунд назад';
-                if (diff < 3600000) return 'Был(-а) в сети: ' + Math.floor(diff / 60000) + ' минут назад';
-                if (diff < 86400000) return 'Был(-а) в сети: ' + Math.floor(diff / 3600000) + ' часов назад';
-                return 'Был(-а) в сети: ' + Math.floor(diff / 86400000) + ' дней назад';
-            }
 
             function makeLink(href, label) {
                 var a = document.createElement('a');
@@ -776,10 +765,11 @@
                 plate.classList.toggle('is-online', online);
 
                 if (!online) {
-                    text.textContent = lastSeenText(data.lastSeen);
+                    text.textContent = 'Офлайн';
                     stopMusic();
                     return;
                 }
+
 
                 text.textContent = 'Онлайн';
 

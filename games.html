@@ -178,48 +178,6 @@
             color: white;
             border-color: var(--accent);
         }
-        .steam-widget-section {
-            margin: 0.5rem 0 2rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 0 1rem;
-        }
-        .steam-widget-wrap {
-            position: relative;
-            width: 100%;
-            max-width: 900px;
-            border-radius: 18px;
-            overflow: hidden;
-            background: var(--card);
-            border: 1px solid var(--border);
-            box-shadow: 0 8px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(193,31,43,0.08);
-            line-height: 0;
-            display: block;
-            text-decoration: none;
-        }
-        .steam-widget-wrap img {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 18px;
-            position: relative;
-            z-index: 1;
-        }
-        .steam-widget-label {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.6rem;
-            margin-top: 1rem;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            letter-spacing: 0.4px;
-        }
-        .steam-widget-label i {
-            color: var(--accent);
-            font-size: 1.1rem;
-        }
         .tier-container {
             display: flex;
             flex-direction: column;
@@ -700,18 +658,6 @@
                 font-size: 2.1rem;
                 margin: 2.8rem 0 1.6rem;
             }
-            .steam-widget-section {
-                margin: 2.8rem 0 1.6rem;
-            }
-            .steam-widget-wrap {
-                border-radius: 14px;
-            }
-            .steam-widget-wrap img {
-                border-radius: 14px;
-            }
-            .steam-widget-label {
-                font-size: 0.85rem;
-            }
             .tier-label {
                 width: 80px;
                 min-width: 80px;
@@ -774,23 +720,6 @@
         }
 
         @media (max-width: 560px) {
-            .steam-widget-section {
-                margin: 2.2rem 0 1.2rem;
-                padding: 0 0.4rem;
-            }
-            .steam-widget-wrap {
-                border-radius: 12px;
-            }
-            .steam-widget-wrap img {
-                border-radius: 12px;
-            }
-            .steam-widget-label {
-                font-size: 0.78rem;
-                gap: 0.4rem;
-            }
-            .steam-widget-label i {
-                font-size: 0.9rem;
-            }
             .tier-games {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -1050,17 +979,6 @@
     </div>
 
     <main>
-        <div class="steam-widget-section">
-            <div>
-                <a href="https://steamcommunity.com/id/ripper_cmertanoc/" target="_blank" rel="noopener noreferrer" class="steam-widget-wrap">
-                    <img src="https://steam-widget.com/widget/img?id=76561199007449644&width=900&style=CRIMSON" alt="Steam профиль">
-                </a>
-                <div class="steam-widget-label">
-                    <i class="fa-brands fa-steam"></i>
-                    <span>Steam status</span>
-                </div>
-            </div>
-        </div>
 
         <h2 class="section-title">Тирлист игр</h2>
         <p class="intro-text">Игры которые я проходил и играл</p>
