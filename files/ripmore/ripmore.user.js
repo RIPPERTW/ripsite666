@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RIPMORE
 // @namespace    https://ripsite666.netlify.app/
-// @version      2.2
+// @version      2.3
 // @description  RIPMORE - скрипт который служит улучшением для пользователей RIPSITE
 // @author       RIPPER
 // @match        https://dzen.ru/*
@@ -2150,7 +2150,7 @@
                 if (parent.closest('a,button,code,pre,textarea,input,script,style')) return true;
                 if (parent.closest('#' + ROOT_ID)) return true;
                 if (parent.closest('#' + MENU_ID)) return true;
-                if (parent.closest('#ripper-medal-tooltip,.ripper-medals-popup,.ripper-rank-badge,.ripper-leaderboard,.ripper-medals-popup-users')) return true;
+                if (parent.closest('#ripper-medal-tooltip,.ripper-medals-popup,.ripper-rank-badge,.ripper-lb-panel,.ripper-ttv-status,.ripper-medals-popup-users')) return true;
                 return false;
             }
 
@@ -2748,7 +2748,8 @@
                     });
                 }));
                 ripmSection.appendChild(makeToggle('Лидерборд', 'twitch_leaderboard', (on) => {
-                    if (on) twitchReplaceLeaderboardPanels();
+                    if (on) twitchSyncChannelWidgets();
+                    else twitchRemoveLeaderboardPanel();
                 }));
                 ripmSection.appendChild(makeToggle('Отображение картинок', 'twitch_image_codes', (on) => {
                     if (on) processAllImageCodes();
@@ -3416,13 +3417,17 @@
                     .ripper-rank-tooltip{position:fixed;z-index:2147483647;background:${THEME.bg};color:${THEME.text};font-family:${FONT};font-size:12px;font-weight:600;line-height:1.3;padding:6px 10px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .12s}
                     .ripper-rank-tooltip.visible{opacity:1}
                     .ripper-rank-tooltip .rr-medals{color:${THEME.red};font-weight:800}
-                    .ripper-leaderboard{font-family:${FONT};background:${THEME.bg};color:${THEME.text};display:flex;flex-direction:column;height:100%;width:100%;box-sizing:border-box;overflow:hidden}
-                    .ripper-leaderboard *{box-sizing:border-box}
-                    .ripper-leaderboard-header{padding:14px 16px 10px;border-bottom:1px solid ${THEME.border};display:flex;flex-direction:column;gap:8px;flex-shrink:0}
-                    .ripper-leaderboard-title-row{display:flex;align-items:center;gap:8px}
-                    .ripper-leaderboard-title{font-family:${FONT_TITLE};font-weight:700;font-size:15px;letter-spacing:.5px;color:${THEME.text};display:flex;align-items:center;gap:8px;flex:1}
-                    .ripper-leaderboard-title .rl-accent{display:inline-block;width:4px;height:16px;background:${THEME.red};border-radius:2px}
-                    .ripper-leaderboard-list{flex:1;overflow-y:auto;padding:8px 8px 12px;display:flex;flex-direction:column;gap:${ROW_GAP_PX}px;scrollbar-width:thin;scrollbar-color:${THEME.border} transparent}
+                    .ripper-lb-panel{font-family:${FONT};background:${THEME.bg};color:${THEME.text};display:flex;flex-direction:column;width:100%;max-width:100%;box-sizing:border-box;border:1px solid ${THEME.border};border-radius:8px;overflow:hidden;margin:10px 0 0 0;flex:0 0 auto;text-align:left}
+                    .ripper-lb-panel *{box-sizing:border-box}
+                    .ripper-lb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 14px;background:transparent;border:0;color:${THEME.text};font-family:${FONT};font-size:14px;font-weight:700;line-height:1.2;text-align:left;cursor:pointer}
+                    .ripper-lb-head:hover{background:rgba(255,255,255,.04)}
+                    .ripper-lb-title{display:flex;align-items:center;gap:8px;min-width:0}
+                    .ripper-lb-title .rl-accent{display:inline-block;width:4px;height:16px;background:${THEME.red};border-radius:2px;flex-shrink:0}
+                    .ripper-lb-chevron{flex-shrink:0;color:${THEME.textMuted};transition:transform .15s ease}
+                    .ripper-lb-panel.collapsed .ripper-lb-chevron{transform:rotate(-90deg)}
+                    .ripper-lb-panel.collapsed .ripper-lb-body{display:none}
+                    .ripper-lb-body{display:flex;flex-direction:column;gap:8px;padding:8px 8px 10px;border-top:1px solid ${THEME.border};min-height:0}
+                    .ripper-leaderboard-list{display:flex;flex-direction:column;gap:${ROW_GAP_PX}px;overflow-y:auto;padding:0;scrollbar-width:thin;scrollbar-color:${THEME.border} transparent}
                     .ripper-leaderboard-list::-webkit-scrollbar{width:6px}
                     .ripper-leaderboard-list::-webkit-scrollbar-thumb{background:${THEME.border};border-radius:3px}
                     .ripper-leaderboard-list::-webkit-scrollbar-track{background:transparent}
@@ -3436,9 +3441,23 @@
                     .ripper-leaderboard-name{flex:1;min-width:0;font-size:13px;font-weight:600;color:${THEME.text};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
                     .ripper-leaderboard-medals-count{font-size:12px;font-weight:700;color:${THEME.textMuted};flex-shrink:0;font-variant-numeric:tabular-nums}
                     .ripper-leaderboard-medals-count span{color:${THEME.text}}
-                    .ripper-leaderboard-total{font-size:11.5px;font-weight:600;color:${THEME.textMuted};padding:6px 16px 0;flex-shrink:0}
+                    .ripper-leaderboard-total{font-size:11.5px;font-weight:600;color:${THEME.textMuted};padding:2px 6px 0;flex-shrink:0}
                     .ripper-leaderboard-total span{color:${THEME.text};font-weight:700}
-                    .ripper-leaderboard-empty{padding:30px 16px;text-align:center;color:${THEME.textMuted};font-size:12px;font-style:italic}
+                    .ripper-leaderboard-empty{padding:24px 16px;text-align:center;color:${THEME.textMuted};font-size:12px;font-style:italic}
+                    .ripper-ttv-status{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;vertical-align:middle;margin-left:8px;max-width:100%;font-family:'Roobert','Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;font-weight:600;line-height:1.2;color:#efeff1;text-align:left}
+                    .ripper-ttv-status[hidden]{display:none}
+                    .ripper-ttv-status *{box-sizing:border-box}
+                    .ripper-ttv-status .rts-pill{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;padding:3px 10px 3px 4px;background:#26262c;border-radius:9999px;color:#efeff1;font-family:inherit;font-size:inherit;font-weight:600;line-height:1.4}
+                    .ripper-ttv-status .rts-thumb{flex:0 0 auto;width:20px;height:20px;border-radius:4px;overflow:hidden;background:#0e0e10;display:inline-flex;align-items:center;justify-content:center;color:#bf94ff;font-size:12px}
+                    .ripper-ttv-status .rts-thumb--video{width:34px;height:20px}
+                    .ripper-ttv-status .rts-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+                    .ripper-ttv-status .rts-label{flex:0 0 auto;color:#adadb8;font-weight:600}
+                    .ripper-ttv-status .rts-link{min-width:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bf94ff;text-decoration:none;font-weight:700}
+                    .ripper-ttv-status .rts-link:hover{color:#d6bcff;text-decoration:underline}
+                    .ripper-ttv-status .rts-progress{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+                    .ripper-ttv-status .rts-bar{display:inline-block;width:64px;height:4px;border-radius:999px;background:#3a3a44;overflow:hidden}
+                    .ripper-ttv-status .rts-fill{display:block;height:100%;width:0%;border-radius:inherit;background:#9147ff;transition:width .45s linear}
+                    .ripper-ttv-status .rts-time{font-size:11px;font-weight:600;color:#adadb8;font-variant-numeric:tabular-nums;white-space:nowrap}
                 `;
                 (document.head || document.documentElement).appendChild(style);
             }
@@ -3575,34 +3594,48 @@
                 return rows;
             }
 
-            function twitchBuildLeaderboard() {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'ripper-leaderboard';
+            const PRESENCE_URL = 'https://ripsite666.netlify.app/.netlify/functions/presence';
+            const PRESENCE_BASE_REFRESH_MS = 3 * 60 * 1000;
+            const PRESENCE_ACTIVE_REFRESH_MS = 20 * 1000;
+            const STATUS_WIDGET_ID = 'ripper-ttv-status';
+
+            let lbPanelCollapsed = false;
+            let presenceData = null;
+            let presenceLoaded = false;
+            let presenceTimer = null;
+            let presenceToken = 0;
+            let presenceMusicAnchor = null;
+            let presenceMusicTicker = null;
+
+            function twitchBuildLeaderboardPanel() {
+                const panel = document.createElement('div');
+                panel.className = 'ripper-lb-panel' + (lbPanelCollapsed ? ' collapsed' : '');
+
+                const head = document.createElement('button');
+                head.type = 'button';
+                head.className = 'ripper-lb-head';
+                head.setAttribute('aria-expanded', String(!lbPanelCollapsed));
+                head.innerHTML = '<span class="ripper-lb-title"><span class="rl-accent"></span>Топ по достижениям</span><svg class="ripper-lb-chevron" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.5 7.5L10 12l4.5-4.5L16 9l-6 6-6-6z"/></svg>';
+                head.addEventListener('click', () => {
+                    lbPanelCollapsed = !lbPanelCollapsed;
+                    panel.classList.toggle('collapsed', lbPanelCollapsed);
+                    head.setAttribute('aria-expanded', String(!lbPanelCollapsed));
+                });
+
+                const body = document.createElement('div');
+                body.className = 'ripper-lb-body';
+
                 const rows = twitchGetLeaderboardRows();
                 const totalUsers = getTotalUniqueUsers();
-
-                const header = document.createElement('div');
-                header.className = 'ripper-leaderboard-header';
-
-                const titleRow = document.createElement('div');
-                titleRow.className = 'ripper-leaderboard-title-row';
-
-                const title = document.createElement('div');
-                title.className = 'ripper-leaderboard-title';
-                title.innerHTML = '<span class="rl-accent"></span>Топ по достижениям';
-
-                titleRow.appendChild(title);
-                header.appendChild(titleRow);
 
                 const totalRow = document.createElement('div');
                 totalRow.className = 'ripper-leaderboard-total';
                 totalRow.innerHTML = `Людей в базе: <span>${totalUsers}</span>`;
-                header.appendChild(totalRow);
-                wrapper.appendChild(header);
+                body.appendChild(totalRow);
 
                 const list = document.createElement('div');
                 list.className = 'ripper-leaderboard-list';
-                list.style.maxHeight = (MAX_VISIBLE_ROWS * ROW_HEIGHT_PX + (MAX_VISIBLE_ROWS - 1) * ROW_GAP_PX + LIST_PADDING_PX * 2) + 'px';
+                list.style.maxHeight = (MAX_VISIBLE_ROWS * ROW_HEIGHT_PX + (MAX_VISIBLE_ROWS - 1) * ROW_GAP_PX) + 'px';
 
                 if (rows.length === 0) {
                     const empty = document.createElement('div');
@@ -3647,51 +3680,264 @@
                     });
                 }
 
-                wrapper.appendChild(list);
-                return wrapper;
+                body.appendChild(list);
+                panel.appendChild(head);
+                panel.appendChild(body);
+                return panel;
             }
 
-            function twitchIsLeaderboardPanel(panel) {
-                if (!panel) return false;
-                if (panel.querySelector('.ripper-leaderboard')) return true;
-                const link = panel.querySelector('a.tw-link[href*="extension_panel"]');
-                if (!link) return false;
-                const text = (link.textContent || '').toLowerCase();
-                const href = (link.getAttribute('href') || '').toLowerCase();
-                return text.includes('leaderboard') || text.includes('streamelements') || href.includes('leaderboard') || href.includes('streamelements');
+            function twitchFindPanelsContainer() {
+                return document.querySelector('[data-test-selector="masonry_container_selector"]');
             }
 
-            function twitchHidePanelChrome(panel) {
-                if (!panel || !twitchIsLeaderboardPanel(panel)) return;
-                panel.querySelectorAll('a.tw-link[href*="extension_panel"]').forEach(a => {
-                    (a.closest('.Layout-sc-1xcs6mc-0') || a).style.display = 'none';
-                });
-                panel.querySelectorAll('[data-test-selector="popout_button_selector"]').forEach(btn => {
-                    const wrap = btn.closest('.InjectLayout-sc-1i43xsx-0') || btn.closest('span') || btn;
-                    if (wrap) wrap.style.display = 'none';
-                });
-                panel.querySelectorAll('button[aria-label="Подробнее"]').forEach(btn => {
-                    (btn.closest('.InjectLayout-sc-1i43xsx-0') || btn.closest('span') || btn).remove();
-                });
-                panel.querySelectorAll('.foyuou').forEach(el => el.remove());
-                panel.querySelectorAll('.extension-panel iframe,.extension-panel-extension-frame').forEach(iframe => { iframe.style.display = 'none'; });
+            function twitchRemoveLeaderboardPanel() {
+                document.querySelectorAll('.ripper-lb-panel, .ripper-leaderboard').forEach(el => el.remove());
             }
 
-            function twitchReplaceLeaderboardPanels() {
-                if (!isEnabled('twitch_leaderboard')) return;
+            function twitchEnsureLeaderboardPanel(container) {
+                if (!container || !container.parentElement) return null;
+                if (!MEDALS_MAP || Object.keys(MEDALS_MAP).length === 0) return null;
+                const existing = Array.from(document.querySelectorAll('.ripper-lb-panel'));
+                const good = existing.find(el => el.parentElement === container.parentElement && el.previousElementSibling === container);
+                existing.forEach(el => { if (el !== good) el.remove(); });
+                if (good) return good;
+                const panel = twitchBuildLeaderboardPanel();
+                container.insertAdjacentElement('afterend', panel);
+                return panel;
+            }
+
+            function presenceFormatTime(seconds) {
+                seconds = Math.max(0, Math.floor(Number(seconds) || 0));
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return m + ':' + (s < 10 ? '0' : '') + s;
+            }
+
+            function presenceMusicPosition() {
+                if (!presenceMusicAnchor) return 0;
+                let pos = presenceMusicAnchor.position;
+                if (presenceMusicAnchor.playing) pos += (Date.now() - presenceMusicAnchor.startedAt) / 1000;
+                if (presenceMusicAnchor.duration > 0) pos = Math.min(pos, presenceMusicAnchor.duration);
+                if (pos < 0) pos = 0;
+                return pos;
+            }
+
+            function twitchPaintMusicProgress() {
+                const root = document.getElementById(STATUS_WIDGET_ID);
+                if (!root || !presenceMusicAnchor) return;
+                const fill = root.querySelector('.rts-fill');
+                const time = root.querySelector('.rts-time');
+                if (!fill || !time) return;
+                const pos = presenceMusicPosition();
+                const dur = presenceMusicAnchor.duration;
+                if (dur > 0) {
+                    fill.style.width = Math.max(0, Math.min(100, (pos / dur) * 100)).toFixed(2) + '%';
+                    time.textContent = presenceFormatTime(pos) + ' / ' + presenceFormatTime(dur);
+                } else {
+                    fill.style.width = '0%';
+                    time.textContent = presenceFormatTime(pos);
+                }
+            }
+
+            function twitchStopPresenceTicker() {
+                if (presenceMusicTicker) { clearInterval(presenceMusicTicker); presenceMusicTicker = null; }
+                presenceMusicAnchor = null;
+            }
+
+            function presenceBuildThumb(video, src, fallbackIcon) {
+                const thumb = document.createElement('span');
+                thumb.className = 'rts-thumb' + (video ? ' rts-thumb--video' : '');
+                const fallback = () => { thumb.textContent = fallbackIcon || '▶'; };
+                if (src) {
+                    const img = document.createElement('img');
+                    img.alt = '';
+                    img.referrerPolicy = 'no-referrer';
+                    img.addEventListener('error', () => { img.remove(); fallback(); });
+                    img.src = src;
+                    thumb.appendChild(img);
+                } else {
+                    fallback();
+                }
+                return thumb;
+            }
+
+            function presenceBuildMusicPill(music) {
+                const pill = document.createElement('span');
+                pill.className = 'rts-pill rts-pill--music';
+
+                const trackText = (music.artist ? music.artist + ' — ' : '') + music.title;
+                const trackHref = music.url || ('https://music.yandex.ru/search?text=' +
+                    encodeURIComponent(((music.artist ? music.artist + ' ' : '') + music.title).trim()));
+
+                pill.appendChild(presenceBuildThumb(false, music.cover || null, '♪'));
+
+                const label = document.createElement('span');
+                label.className = 'rts-label';
+                label.textContent = 'Слушает';
+                pill.appendChild(label);
+
+                const link = document.createElement('a');
+                link.className = 'rts-link';
+                link.href = trackHref;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = trackText;
+                link.title = trackText;
+                pill.appendChild(link);
+
+                const prog = document.createElement('span');
+                prog.className = 'rts-progress';
+                const bar = document.createElement('span');
+                bar.className = 'rts-bar';
+                const fill = document.createElement('span');
+                fill.className = 'rts-fill';
+                bar.appendChild(fill);
+                const time = document.createElement('span');
+                time.className = 'rts-time';
+                prog.appendChild(bar);
+                prog.appendChild(time);
+                pill.appendChild(prog);
+
+                return pill;
+            }
+
+            function presenceBuildVideoPill(youtube) {
+                const pill = document.createElement('span');
+                pill.className = 'rts-pill rts-pill--video';
+
+                const vid = youtube.videoId || (String(youtube.url).match(/[?&]v=([\w-]{11})/) || [])[1] || null;
+                pill.appendChild(presenceBuildThumb(true, vid ? 'https://i.ytimg.com/vi/' + encodeURIComponent(vid) + '/mqdefault.jpg' : null, '▶'));
+
+                const label = document.createElement('span');
+                label.className = 'rts-label';
+                label.textContent = 'Смотрит';
+                pill.appendChild(label);
+
+                const link = document.createElement('a');
+                link.className = 'rts-link';
+                link.href = youtube.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = youtube.title;
+                link.title = youtube.title;
+                pill.appendChild(link);
+
+                return pill;
+            }
+
+            function twitchBuildStatusWidget() {
+                const el = document.createElement('div');
+                el.id = STATUS_WIDGET_ID;
+                el.className = 'ripper-ttv-status';
+                el.hidden = true;
+                return el;
+            }
+
+            function twitchRenderStatusWidget() {
+                const root = document.getElementById(STATUS_WIDGET_ID);
+                if (!root) return;
+                root.innerHTML = '';
+                root.hidden = true;
+                twitchStopPresenceTicker();
+
+                if (!presenceLoaded) return;
+                const data = presenceData;
+                if (!data || data.online !== true) return;
+
+                const music = data.music && data.music.title && data.music.playing !== false ? data.music : null;
+                const youtube = data.youtube && data.youtube.title && data.youtube.url ? data.youtube : null;
+                if (!music && !youtube) return;
+
+                if (music) {
+                    root.appendChild(presenceBuildMusicPill(music));
+                    presenceMusicAnchor = {
+                        position: Number(music.position) || 0,
+                        duration: Number(music.duration) || 0,
+                        playing: music.playing !== false,
+                        startedAt: Date.now()
+                    };
+                }
+                if (youtube) {
+                    root.appendChild(presenceBuildVideoPill(youtube));
+                }
+
+                root.hidden = false;
+
+                if (presenceMusicAnchor) {
+                    twitchPaintMusicProgress();
+                    presenceMusicTicker = setInterval(twitchPaintMusicProgress, 500);
+                }
+            }
+
+            function twitchEnsureStatusWidget() {
+                const catLink = document.querySelector('a[data-a-target="stream-game-link"]');
+                if (!catLink) return null;
+                const catWrap = catLink.parentElement;
+                if (!catWrap) return null;
+                const row = catWrap.parentElement;
+                let host = catWrap;
+                let after = catLink;
+                let before = catLink.nextSibling;
+                if (row) {
+                    const display = (window.getComputedStyle(row).display || '').toLowerCase();
+                    if (display.includes('flex') || display.includes('grid') || display.startsWith('inline')) {
+                        host = row;
+                        after = catWrap;
+                        before = catWrap.nextSibling;
+                    }
+                }
+
+                let el = document.getElementById(STATUS_WIDGET_ID);
+                const fresh = !el;
+                if (!el) el = twitchBuildStatusWidget();
+
+                if (el.parentElement !== host || el.previousElementSibling !== after) {
+                    host.insertBefore(el, before);
+                }
+                if (fresh) twitchRenderStatusWidget();
+                return el;
+            }
+
+            function twitchSyncChannelWidgets() {
                 if (!isRipperChannel) return;
-                if (!MEDALS_MAP || Object.keys(MEDALS_MAP).length === 0) return;
-                document.querySelectorAll('.extension-panel').forEach(panel => {
-                    if (!twitchIsLeaderboardPanel(panel)) return;
-                    const iframeContainer = panel.querySelector('[data-test-selector="iframe_container_selector"]');
-                    if (!iframeContainer) return;
-                    if (iframeContainer.querySelector('.ripper-leaderboard')) { twitchHidePanelChrome(panel); return; }
-                    while (iframeContainer.firstChild) iframeContainer.removeChild(iframeContainer.firstChild);
-                    iframeContainer.appendChild(twitchBuildLeaderboard());
-                    iframeContainer.style.height = '';
-                    iframeContainer.style.overflow = 'hidden';
-                    twitchHidePanelChrome(panel);
-                });
+                if (isEnabled('twitch_leaderboard')) {
+                    const container = twitchFindPanelsContainer();
+                    if (container) twitchEnsureLeaderboardPanel(container);
+                } else {
+                    twitchRemoveLeaderboardPanel();
+                }
+                twitchEnsureStatusWidget();
+            }
+
+            function twitchPresenceSchedule(delay) {
+                if (presenceTimer) clearTimeout(presenceTimer);
+                presenceTimer = setTimeout(twitchLoadPresence, delay);
+            }
+
+            function twitchLoadPresence() {
+                if (!isRipperChannel) return;
+                const token = ++presenceToken;
+                gmFetchJson(PRESENCE_URL + '?t=' + Date.now(), 10000)
+                    .then((data) => {
+                        if (token !== presenceToken || !isRipperChannel) return;
+                        presenceLoaded = true;
+                        presenceData = data || null;
+                        twitchRenderStatusWidget();
+                        const active = data && data.online === true && (data.music || data.youtube);
+                        twitchPresenceSchedule(active ? PRESENCE_ACTIVE_REFRESH_MS : PRESENCE_BASE_REFRESH_MS);
+                    })
+                    .catch(() => {
+                        if (token !== presenceToken || !isRipperChannel) return;
+                        presenceLoaded = true;
+                        presenceData = null;
+                        twitchRenderStatusWidget();
+                        twitchPresenceSchedule(PRESENCE_BASE_REFRESH_MS);
+                    });
+            }
+
+            function twitchStartPresence() {
+                if (presenceTimer) { clearTimeout(presenceTimer); presenceTimer = null; }
+                twitchLoadPresence();
             }
 
             function twitchScanAndApply() {
@@ -4166,12 +4412,12 @@
                                 const cards = node.querySelectorAll('.viewer-card');
                                 for (const card of cards) viewerCards.add(card);
                             }
-                            if (node.matches && (node.matches('.extension-panel') || node.querySelector('.extension-panel'))) extTouched = true;
+                            if (node.matches && (node.matches('[data-test-selector="masonry_container_selector"], a[data-a-target="stream-game-link"]') || node.querySelector('[data-test-selector="masonry_container_selector"], a[data-a-target="stream-game-link"]'))) extTouched = true;
                         }
                     }
                     if (chatLines.size && isRankBadgesEnabled()) chatLines.forEach(twitchProcessChatLine);
                     if (viewerCards.size && isRankBadgesEnabled()) viewerCards.forEach(attachBadgesToViewerCard);
-                    if (extTouched && isEnabled('twitch_leaderboard')) twitchReplaceLeaderboardPanels();
+                    if (extTouched) twitchSyncChannelWidgets();
                 });
                 twitchObserver.observe(document.documentElement, { childList: true, subtree: true });
             }
@@ -4251,6 +4497,8 @@
                 twitchStartObserver();
                 twitchScanAndApply(true);
                 twitchApplyHideJunk();
+                twitchSyncChannelWidgets();
+                twitchStartPresence();
                 if (twitchInterval) clearInterval(twitchInterval);
                 twitchInterval = setInterval(() => {
                     if (!isRipperChannel) return;
@@ -4261,13 +4509,11 @@
                     if (!isRipperChannel) return;
                     if (isEnabled('twitch_hide_junk')) twitchApplyHideJunk();
                 }, 2000);
-                if (isEnabled('twitch_leaderboard')) {
-                    if (twitchLeaderboardInterval) clearInterval(twitchLeaderboardInterval);
-                    twitchLeaderboardInterval = setInterval(() => {
-                        if (!isRipperChannel) return;
-                        twitchReplaceLeaderboardPanels();
-                    }, 3000);
-                }
+                if (twitchLeaderboardInterval) clearInterval(twitchLeaderboardInterval);
+                twitchLeaderboardInterval = setInterval(() => {
+                    if (!isRipperChannel) return;
+                    twitchSyncChannelWidgets();
+                }, 3000);
                 smileInit();
             }
 
@@ -4285,6 +4531,11 @@
                 if (twitchChatObserver) { twitchChatObserver.disconnect(); twitchChatObserver = null; }
                 if (twitchInterval) { clearInterval(twitchInterval); twitchInterval = null; }
                 if (twitchLeaderboardInterval) { clearInterval(twitchLeaderboardInterval); twitchLeaderboardInterval = null; }
+                if (presenceTimer) { clearTimeout(presenceTimer); presenceTimer = null; }
+                presenceToken++;
+                twitchStopPresenceTicker();
+                presenceData = null;
+                presenceLoaded = false;
                 if (smileButtonInterval) { clearInterval(smileButtonInterval); smileButtonInterval = null; }
                 if (junkInterval) { clearInterval(junkInterval); junkInterval = null; }
                 document.querySelectorAll('[data-ripper-junk]').forEach(el => {
@@ -4296,7 +4547,7 @@
                 flushScheduled = false;
 
                 document.querySelectorAll('.ripper-rank-badge').forEach(el => el.remove());
-                document.querySelectorAll('.ripper-leaderboard').forEach(el => el.remove());
+                document.querySelectorAll('.ripper-leaderboard, .ripper-lb-panel, #ripper-ttv-status').forEach(el => el.remove());
                 document.querySelectorAll('.ripper-smile-emoji').forEach(el => {
                     const code = el.getAttribute('aria-label') || el.getAttribute('alt') || '';
                     const txt = document.createTextNode(code);
@@ -4378,7 +4629,7 @@
                 checkChannel();
                 if (twitchInitialized) {
                     twitchScanAndApply(true);
-                    if (isEnabled('twitch_leaderboard')) twitchReplaceLeaderboardPanels();
+                    twitchSyncChannelWidgets();
                 }
             }
 

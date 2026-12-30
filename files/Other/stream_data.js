@@ -1,4 +1,4 @@
-streamData = {
+const streamData = {
   "2026-02-19": [
     ["Just Chatting", "0:16:59"],
     ["Everlasting Summer", "0:36:40"],
@@ -511,5 +511,8 @@ streamData = {
     ["Just Chatting", "0:30:24"],
     ["Metro 2033 Redux", "0:35:31"],
     ["Stumble Guys", "0:24:46"],
+  ],
+  "2026-12-19": [
+    ["Just Chatting", "1:27:14"],
   ],
 };
